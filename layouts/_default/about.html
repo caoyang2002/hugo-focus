@@ -601,10 +601,11 @@
                                 </div>
                                 {{ end }}
                             </div>
+                            <!-- 联系方式容器 -->
                             <div class="contact-container">
                                 {{ range .Params.contacts }}
                                     {{ if .qr }}
-                                    <!-- 微信：点击展开二维码 -->
+                                    <!-- 点击展开二维码 -->
                                     <div class="contact-item contact-item--qr"
                                          data-reveal="right"
                                          data-qr="{{ .qr | relURL }}"
