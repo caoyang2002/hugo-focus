@@ -1,76 +1,188 @@
-{{/* layouts/_default/_markup/render-image.html */}} {{/* 获取图片信息 */}} {{-
-$img := .Page.Resources.GetMatch .Destination -}} {{- $alt := .PlainText |
-safeHTML -}} {{- $title := .Title | safeHTML -}} {{/* 设置默认样式类 */}} {{-
-$figureClass := "my-8 text-center" -}} {{- $imgClass := "mx-auto" -}} {{- if
-$img -}}
+{{- /*
+  图片渲染钩子
 
-<!---->
-{{/* 本地图片处理 - 生成响应式图片 */}}
-<!---->
-{{- $small := $img.Resize "480x webp" -}}
-<!---->
-{{- $medium := $img.Resize "768x webp" -}}
-<!---->
-{{- $large := $img.Resize "1024x webp" -}}
+  用法（参数写在 Markdown 图片的 title 里，用引号包起来）：
+    ![替代文本](images/photo.png 'ZOOM="small" STYLE="shadow" ALIGN="center"')
 
-<figure class="{{ $figureClass }}">
-    <picture>
-        <source
-            type="image/webp"
-            srcset="{{ $small.RelPermalink }} 480w, {{ $medium.RelPermalink }} 768w, {{ $large.RelPermalink }} 1024w"
-            sizes="(max-width: 480px) 100vw, (max-width: 768px) 100vw, 1024px"
-        />
+  参数：
+    ZOOM / SIZE / WIDTH = small | medium | large | full | half | 数字（百分比）
+    STYLE / EFFECT      = circle round shadow line dline glazing blur gray rev opa zoom-shadow（可空格/逗号分隔多个）
+    ALIGN               = left | center | right
+    CAPTION             = 自定义说明文字；none/false 隐藏说明
+    ENLARGE             = false 关闭点击放大（默认开启）
+
+  默认宽度为正文宽度的一半；点击图片可放大查看。
+*/ -}}
+
+{{- $raw := .Destination -}}
+{{- $dest := strings.TrimPrefix "/" $raw -}}
+{{- $dest = strings.TrimPrefix "./" $dest -}}
+{{- $img := false -}}
+{{- if not (or (hasPrefix $raw "http://") (hasPrefix $raw "https://") (hasPrefix $raw "data:") (hasPrefix $raw "//")) -}}
+  {{- $img = .Page.Resources.GetMatch $dest -}}
+  {{- if not $img -}}
+    {{- $img = resources.Get $dest -}}
+  {{- end -}}
+  {{- if not $img -}}
+    {{- if hasPrefix $dest "assets/" -}}
+      {{- $img = resources.Get (strings.TrimPrefix "assets/" $dest) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $alt := .PlainText -}}
+{{- $titleRaw := .Title -}}
+
+{{/* ---------- 解析 title 里的 key=value 参数 ---------- */}}
+{{- $params := dict -}}
+{{- if $titleRaw -}}
+  {{- $re := `([A-Za-z][A-Za-z0-9_-]*)\s*=\s*("[^"]*"|'[^']*'|[^\s]+)` -}}
+  {{- range (findRESubmatch $re $titleRaw -1) -}}
+    {{- $k := upper (index . 1) -}}
+    {{- $v := trim (index . 2) `"'` -}}
+    {{- $params = merge $params (dict $k $v) -}}
+  {{- end -}}
+{{- end -}}
+
+{{/* ---------- 宽度（默认正文宽度的一半） ---------- */}}
+{{- $zoomRaw := index $params "ZOOM" | default (index $params "SIZE") | default (index $params "WIDTH") | default "" -}}
+{{- $width := 50 -}}
+{{- if $zoomRaw -}}
+  {{- $z := lower (string $zoomRaw) -}}
+  {{- if eq $z "small" -}}{{ $width = 35 }}
+  {{- else if eq $z "medium" -}}{{ $width = 60 }}
+  {{- else if eq $z "large" -}}{{ $width = 80 }}
+  {{- else if eq $z "full" -}}{{ $width = 100 }}
+  {{- else if eq $z "half" -}}{{ $width = 50 }}
+  {{- else -}}
+    {{- $num := trim $z "%" -}}
+    {{- if findRE `^[0-9]+$` $num -}}{{ $width = (int $num) }}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if or (lt $width 10) (gt $width 100) -}}{{ $width = 50 }}{{- end -}}
+
+{{/* ---------- 样式 ---------- */}}
+{{- $styleRaw := index $params "STYLE" | default (index $params "EFFECT") | default "" -}}
+{{- $tokens := slice -}}
+{{- if $styleRaw -}}
+  {{- range (split (replace $styleRaw "," " ") " ") -}}
+    {{- $t := lower (trim . " ") -}}
+    {{- if $t -}}{{ $tokens = $tokens | append $t }}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $styleMap := dict
+  "circle" "hf-img--circle"
+  "round" "hf-img--round"
+  "radius" "hf-img--round"
+  "shadow" "hf-img--shadow"
+  "line" "hf-img--line"
+  "dline" "hf-img--dline"
+  "glazing" "hf-img--glazing"
+  "frosted" "hf-img--glazing"
+  "blur" "hf-img--blur"
+  "gray" "hf-img--gray"
+  "rev" "hf-img--rev"
+  "invert" "hf-img--rev"
+  "opa" "hf-img--opa"
+  "zoom-shadow" "hf-img--zoom-shadow"
+  "shadow-zoom" "hf-img--zoom-shadow"
+-}}
+{{- $classes := slice "hf-img" -}}
+{{- range $tokens -}}
+  {{- with index $styleMap . -}}{{ $classes = $classes | append . }}{{- end -}}
+{{- end -}}
+
+{{/* ---------- 对齐 ---------- */}}
+{{- $align := lower (index $params "ALIGN" | default "center") -}}
+{{- if not (in (slice "left" "center" "right") $align) -}}{{ $align = "center" }}{{- end -}}
+
+{{/* ---------- 点击放大 ---------- */}}
+{{- $enlarge := true -}}
+{{- with index $params "ENLARGE" -}}
+  {{- if in (slice "false" "0" "no" "off") (lower (string .)) -}}{{ $enlarge = false }}{{- end -}}
+{{- end -}}
+
+{{/* ---------- 说明文字 ---------- */}}
+{{- $caption := $alt -}}
+{{- with index $params "CAPTION" -}}
+  {{- if in (slice "false" "0" "no" "off" "none") (lower (string .)) -}}
+    {{- $caption = "" -}}
+  {{- else -}}
+    {{- $caption = . -}}
+  {{- end -}}
+{{- end -}}
+{{- $showTitle := and $titleRaw (eq (len $params) 0) (ne $titleRaw $alt) -}}
+
+{{/* ---------- 图片来源 ---------- */}}
+{{- $imgSrc := "" -}}
+{{- $srcset := "" -}}
+{{- $full := "" -}}
+{{- $processable := false -}}
+{{- $isLocalImage := false -}}
+{{- with $img -}}
+  {{- if eq .ResourceType "image" -}}
+    {{- $isLocalImage = true -}}
+    {{- if not (in (slice "svg" "gif") .MediaType.SubType) -}}
+      {{- $processable = true -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if $processable -}}
+  {{- $small := $img.Resize "480x webp" -}}
+  {{- $medium := $img.Resize "768x webp" -}}
+  {{- $large := $img.Resize "1024x webp" -}}
+  {{- $imgSrc = $large.RelPermalink -}}
+  {{- $full = $large.RelPermalink -}}
+  {{- $srcset = printf "%s 480w, %s 768w, %s 1024w" $small.RelPermalink $medium.RelPermalink $large.RelPermalink -}}
+{{- else if $isLocalImage -}}
+  {{- $imgSrc = $img.RelPermalink -}}
+  {{- $full = $img.RelPermalink -}}
+{{- else -}}
+  {{- $imgSrc = $raw -}}
+  {{- $full = $raw -}}
+{{- end -}}
+{{- $sizes := printf "(max-width: 768px) 100vw, %dvw" $width -}}
+
+<figure class="hf-figure hf-figure--{{ $align }}">
+    <div class="hf-img-frame" style="width: {{ $width }}%">
+        {{- if $enlarge }}
+        <button type="button" class="hf-img-zoom" data-hf-zoom data-hf-full="{{ $full | safeURL }}" data-hf-caption="{{ $caption | default $alt }}" aria-label="点击放大图片">
+        {{- end }}
+        {{- if $processable }}
+        <picture>
+            <source
+                type="image/webp"
+                srcset="{{ $srcset }}"
+                sizes="{{ $sizes }}"
+            />
+            <img
+                src="{{ $imgSrc }}"
+                srcset="{{ $srcset }}"
+                sizes="{{ $sizes }}"
+                alt="{{ $alt }}"
+                class="{{ delimit $classes " " }}"
+                loading="lazy"
+                decoding="async"
+            />
+        </picture>
+        {{- else }}
         <img
-            src="{{ $large.RelPermalink }}"
-            srcset="{{ $small.RelPermalink }} 480w, {{ $medium.RelPermalink }} 768w, {{ $large.RelPermalink }} 1024w"
-            sizes="(max-width: 480px) 100vw, (max-width: 768px) 100vw, 1024px"
+            src="{{ $imgSrc | safeURL }}"
             alt="{{ $alt }}"
-            class="{{ $imgClass }}"
+            class="{{ delimit $classes " " }}"
             loading="lazy"
             decoding="async"
-            {{-
-            if
-            $title
-            }}title="{{ $title }}"
-            {{
-            end
-            -}}
+            {{- if $showTitle }} title="{{ $titleRaw }}"{{ end }}
         />
-    </picture>
-
-    {{/* 图片描述 */}} {{- $caption := $alt -}} {{- if not $caption -}} {{-
-    $caption = "图片无描述" -}} {{- end -}}
-
-    <figcaption class="mt-3 text-sm text-gray-600 dark:text-gray-400">
-        {{- $caption -}} {{- if and $title (ne $title $alt) -}}
-        <span class="ml-2 text-gray-500">({{ $title }})</span>
-        {{- end -}}
+        {{- end }}
+        {{- if $enlarge }}
+        </button>
+        {{- end }}
+    </div>
+    {{- if $caption }}
+    <figcaption class="hf-figcaption">
+        {{- $caption -}}{{ if $showTitle }}<span class="hf-figcaption__title">（{{ $titleRaw }}）</span>{{ end -}}
     </figcaption>
+    {{- end }}
 </figure>
-
-{{- else -}} {{/* 外部图片回退方案 */}}
-<figure class="{{ $figureClass }}">
-    <img
-        src="{{ .Destination | safeURL }}"
-        alt="{{ $alt }}"
-        class="{{ $imgClass }} max-w-full h-auto"
-        {{-
-        if
-        $title
-        }}title="{{ $title }}"
-        {{
-        end
-        -}}
-        loading="lazy"
-    />
-
-    {{/* 图片描述 */}} {{- $caption := $alt -}} {{- if not $caption -}} {{-
-    $caption = "图片无描述" -}} {{- end -}}
-
-    <figcaption class="mt-3 text-sm text-gray-600 dark:text-gray-400">
-        {{- $caption -}} {{- if and $title (ne $title $alt) -}}
-        <span class="ml-2 text-gray-500">({{ $title }})</span>
-        {{- end -}}
-    </figcaption>
-</figure>
-{{- end -}}

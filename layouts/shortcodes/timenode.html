@@ -1,0 +1,8 @@
+{{- $meta := .Get "meta" | default "" -}}
+{{- if not $meta -}}
+  {{- warnf "timenode 短代码缺少 'meta' 参数: %s" .Position -}}
+{{- end -}}
+<div alt="timenode">
+    <div alt="meta">{{ $meta | markdownify }}</div>
+    <div alt="body">{{ .Inner | markdownify }}</div>
+</div>

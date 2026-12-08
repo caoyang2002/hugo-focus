@@ -518,9 +518,24 @@ div[alt="timenode"] div[alt="body"] {
     margin: 4px 0 10px 24px;
     padding: 10px;
     border-radius: 12px;
-    background: var(--timebodybg-color);
+
+    /* 半透明背景：模糊效果的前提，透明度越低模糊越明显 */
+    background: color-mix(in srgb, var(--timebodybg-color) 5%, transparent);
+    /* 兼容写法：background: rgba(255, 255, 255, 0.55); */
+
+    /* 毛玻璃模糊 */
+    -webkit-backdrop-filter: blur(8px) saturate(1.2);
+    backdrop-filter: blur(8px) saturate(1.2);
+
+    /* 虚线边框 */
+    border: 1px dashed color-mix(in srgb, var(--timebodybg-color) 8%, #999);
+    /* 或固定色：border: 1px dashed rgba(150, 150, 150, 0.6); */
+
     display: inline-block;
     font-size: 0.9rem;
+
+    /* 可选：让虚线边框与圆角更协调，并加一点过渡 */
+    transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 div[alt="timenode"]:not(:last-child):after {
@@ -696,113 +711,7 @@ details[open] > summary {
     border-bottom-right-radius: 0;
 }
 
-/*图片单色特效*/
-img[alt|="gray"] {
-    filter: grayscale(100%);
-}
-
-img[alt|="gray"]:hover {
-    transition: 0.5s linear;
-    filter: grayscale(0);
-}
-
-/* 毛玻璃效果 */
-img[alt="glazing"],
-[alt="gla"],
-[alt="毛玻璃"] {
-    border-radius: 12px;
-    box-shadow: 0px 20px 40px 1px rgba(0, 0, 0, 0.3);
-    border: 0.2rem solid #e4e4e4;
-    filter: blur(15px);
-}
-
-/* 模糊特效 */
-img[alt="blur"] {
-    filter: blur(6px);
-    -webkit-filter: blur(6px);
-    -moz-filter: blur(6px);
-    -ms-filter: blur(6px);
-    -o-filter: blur(6px);
-    transition: all 0.2s linear;
-}
-
-img[alt="blur"]:hover {
-    filter: none;
-    -webkit-filter: none;
-    -moz-filter: none;
-    -ms-filter: none;
-    -o-filter: none;
-}
-
-/* 色彩反转 */
-img[alt="rev"],
-[alt="反"] {
-    border-radius: 12px;
-    box-shadow: 0px 20px 40px 1px rgba(0, 0, 0, 0.3);
-    border: 0.2rem solid #e4e4e4;
-    filter: hue-rotate(90deg);
-}
-
-/* 透明度 */
-img[alt="opa"],
-[alt="半透"] {
-    border-radius: 12px;
-    box-shadow: 0px 20px 40px 1px rgba(0, 0, 0, 0.3);
-    border: 0.2rem solid #e4e4e4;
-    filter: opacity(50%);
-}
-
-/* 圆 */
-img[alt="circle"],
-[alt="圆"] {
-    border-radius: 50%;
-    box-shadow: 0px 10px 20px 1px rgba(0, 0, 0, 0.3);
-    border: 3px solid #e4e4e4;
-}
-
-/* 自适应缩放 */
-img[alt="zoom"],
-[alt="缩"] {
-    zoom: 60%;
-}
-
-/* 阴影圆角 */
-img[alt="shadow"],
-[alt="阴影"] {
-    border-radius: 12px;
-    box-shadow: 0px 20px 40px 1px rgba(0, 0, 0, 0.3);
-    border: 1px solid #e4e4e4;
-}
-
-/* 虚线 */
-img[alt="dline"],
-[alt="虚线"] {
-    border-radius: 12px;
-    box-shadow: 0px 20px 40px 1px rgba(0, 0, 0, 0.3);
-    border: 1px solid #e4e4e4;
-    border: dashed;
-    border-width: 2px 4px;
-    border-radius: 40px;
-}
-
-/* 线 */
-img[alt="line"],
-[alt="线"] {
-    border-radius: 12px;
-    box-shadow: 0px 20px 40px 1px rgba(0, 0, 0, 0.3);
-    border: 0.2rem solid #e4e4e4;
-}
-
-/* 阴影圆角和自适应缩放 */
-img[alt="zoom-shadow"],
-img[alt="shadow-zoom"],
-img[alt="圆角-阴影"],
-img[alt="阴影-圆角"] {
-    zoom: 60%;
-    border-radius: 2rem;
-    border: 1px solid #e4e4e4;
-    box-shadow: 0px 20px 40px 1px rgba(0, 0, 0, 0.3);
-}
+/* 图片样式已迁移到 title 参数（ZOOM / STYLE / ALIGN 等），见 image.css 与 render-image.html */
 
 /* ------------------------------------------------------表格--------------------------------------------------------- */
 /* markdown中的“|---|---| ” */

@@ -1,0 +1,4 @@
+{{- if not .Inner -}}
+  {{- warnf "timeline 短代码缺少内容: %s" .Position -}}
+{{- end -}}
+<div alt="timeline">{{ .Inner | safeHTML }}</div>

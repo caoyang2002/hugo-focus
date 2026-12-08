@@ -103,12 +103,10 @@ $$
 
 ### 图片
 
-- 单色
-- 模糊
-- 半透明
-- 反色
-- 圆角
-- 边框
+- 默认半宽显示
+- 点击图片弹出灯箱放大
+- 通过 title 参数控制缩放、圆角、阴影、边框、反色、半透明、灰度、模糊等样式
+- 详见「主题语法 → 图片」
 
 ## 5. 多语言
 
@@ -142,20 +140,16 @@ $$
 
 ## 11. 时间线
 
-<div alt="timeline">
-    <div alt="timenode">
-        <div alt="meta">2021.1 ~ 2022.2 <a href="#">开发</a></div>
-        <div alt="body">
-            dev
-        </div>
-    </div>
-    <div alt="timenode">
-        <div alt="meta">2022.4 ~ 2023.3 <a href="#">设计</a></div>
-        <div alt="body">
-            des
-        </div>
-    </div>
-</div>
+```markdown
+{{</* timeline */>}}
+  {{</* timenode meta="2021.1 ~ 2022.2 [开发](#)" */>}}
+  dev
+  {{</* /timenode */>}}
+  {{</* timenode meta="2022.4 ~ 2023.3 [设计](#)" */>}}
+  des
+  {{</* /timenode */>}}
+{{</* /timeline */>}}
+```
 
 ## 12. 折叠菜单
 
@@ -384,6 +378,12 @@ $$
    ![alt 属性文本](图片地址)
 
    ![alt 属性文本](图片地址 "可选标题")
+   ```
+
+   - 主题新增：缩放与样式写在 title 里，默认半宽、点击可放大
+
+   ```markdown
+   ![alt 属性文本](图片地址 'ZOOM="small" STYLE="shadow" ALIGN="left"')
    ```
 
    - 使用HTML标签指定图片高度和宽度
@@ -1730,89 +1730,32 @@ pie title 字符统计
 
 
 
-### 主题语法 （Thompsgo）
+### 主题语法
 
-#### 图片
+#### 图片（缩放、样式与灯箱）
 
-1. 原图
- ![no](/images/test/show.jpg)
+图片默认宽度为正文宽度的一半，点击可弹出灯箱放大查看。样式与缩放通过 Markdown 图片的 **title**（第二对引号）传入，alt 仅作无障碍描述：
 
-##### 模糊
 ```markdown
-![circle](图片地址)
-![圆](图片地址)
+![图片说明](images/photo.png 'ZOOM="small" STYLE="shadow" ALIGN="center"')
 ```
- ![circle](/images/test/show.jpg)
 
-##### 自适应缩小
-```markdown
-![zoom](图片地址)
-![缩](图片地址)
-```
- ![zoom](/images/test/show.jpg)
+| 参数 | 取值 | 说明 |
+| :--- | :--- | :--- |
+| `ZOOM` / `SIZE` / `WIDTH` | `small`(35%) / `medium`(60%) / `large`(80%) / `full`(100%) / `half`(50%) / 数字 | 图片宽度，默认 50% |
+| `STYLE` / `EFFECT` | `circle` `round` `shadow` `line` `dline` `glazing` `blur` `gray` `rev` `opa` `zoom-shadow` | 可空格或逗号分隔多个 |
+| `ALIGN` | `left` / `center` / `right` | 对齐方式 |
+| `CAPTION` | 文字 / `none` | 覆盖或隐藏图注 |
+| `ENLARGE` | `false` | 关闭点击放大 |
 
-##### 阴影圆角
 ```markdown
-![shadow](图片地址)
-![阴影](图片地址)
+![默认半宽](images/photo.png)
+![小图阴影](images/photo.png 'ZOOM="small" STYLE="shadow"')
+![整版圆角](images/photo.png 'ZOOM="full" STYLE="round"')
+![无图注圆形](images/photo.png 'CAPTION="none" STYLE="circle"')
 ```
- ![shadow](/images/test/show.jpg)
 
-##### 虚线
-```markdown
-![dline](图片地址)
-![虚线](图片地址)
-```
- ![dline](/images/test/show.jpg)
-
-##### 实线
-```markdown
-![line](图片地址)
-![线](图片地址)
-```
- ![line](/images/test/show.jpg)
-
-#####  阴影圆角和自适应缩放
-```markdown
-![zoom-shadow](图片地址)
-![shadow-zoom](图片地址)
-![圆角-阴影](图片地址)
-![阴影-圆角](图片地址)
-```
- ![shadow-zoom](/images/test/show.jpg)
-
-##### 色彩反转
-```markdown
-![rev](图片地址)
-![反](图片地址)
-```
- ![rev](/images/test/show.jpg)
-
-##### 半透明
-```markdown
-![opa](图片地址)
-![半透](图片地址)
-```
- ![opa](/images/test/show.jpg)
-
-##### 毛玻璃
-```markdown
-![glazing](图片地址)
-![毛玻璃](图片地址)
-```
- ![gla](/images/test/show.jpg)
-
-##### 模糊特效（交互）
-```markdown
-![blur](图片地址)
-```
- ![blur](/images/test/show.jpg)
-
-##### 图片单色特效（交互）
-```markdown
-![gray](图片地址)
-```
- ![gray](/images/test/show.jpg)
+> 参数必须写在外层引号内；`ZOOM="small"` 裸写在链接后不是合法 Markdown。
 
 #### 文字
 <!-- ##### 图片靠右显示
@@ -1938,39 +1881,18 @@ pie title 字符统计
 
 
 
-##### 时间线（推荐使用mermaid）
+#### 时间线
 
-```html
-<div alt="timeline">
-    <div alt="timenode">
-        <div alt="meta">2021.9 ~ 2022.6 <a href="#">大一</a></div>
-        <div alt="body">
-            什么也没做。
-        </div>
-    </div>
-    <div alt="timenode">
-        <div alt="meta">2022.9 ~ 2023.6 <a href="#">大二</a></div>
-        <div alt="body">
-            也是什么都没做。。。
-        </div>
-    </div>
-</div>
+```markdown
+{{</* timeline */>}}
+  {{</* timenode meta="2021.9 ~ 2022.6 [大一](#)" */>}}
+  什么也没做。
+  {{</* /timenode */>}}
+  {{</* timenode meta="2022.9 ~ 2023.6 [大二](#)" */>}}
+  也是什么都没做。。。
+  {{</* /timenode */>}}
+{{</* /timeline */>}}
 ```
-<div alt="timeline">
-    <div alt="timenode">
-        <div alt="meta">2021.9 ~ 2022.6 <a href="#">大一</a></div>
-        <div alt="body">
-            什么也没做。
-        </div>
-    </div>
-    <div alt="timenode">
-        <div alt="meta">2022.9 ~ 2023.6 <a href="#">大二</a></div>
-        <div alt="body">
-            也是什么都没做。。。
-        </div>
-    </div>
-</div>
-
 
 # 其它解释
 

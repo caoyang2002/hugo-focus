@@ -34,7 +34,7 @@
 
     {{/* 按加载顺序声明：color 必须第一，layout 并入统一合并 */}}
     {{ $cssFiles := slice }}
-    {{ range slice "color" "main" "custom" "syntax" "code-handler" "prose" "layout" "pagination" "post-nav" "feedback" "comments" "header" "header-nav" "featured-scroll" "article-card" "article-card-compact" }}
+    {{ range slice "color" "main" "custom" "syntax" "code-handler" "prose" "layout" "pagination" "post-nav" "feedback" "comments" "header" "header-nav" "featured-scroll" "article-card" "article-card-compact" "image" }}
         {{ with resources.Get (printf "css/%s.css" .) }}
             {{ $cssFiles = $cssFiles | append . }}
         {{ end }}
@@ -48,6 +48,12 @@
             integrity="{{ $css.Data.Integrity }}"
             crossorigin="anonymous"
         />
+    {{ end }}
+
+    {{/* 图片灯箱脚本 */}}
+    {{ with resources.Get "js/image-lightbox.js" }}
+        {{ $lightbox := . | minify | fingerprint }}
+        <script src="{{ $lightbox.RelPermalink }}" integrity="{{ $lightbox.Data.Integrity }}" defer></script>
     {{ end }}
 
     <!-- dark icon -->

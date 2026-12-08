@@ -1,0 +1,238 @@
+/* ============================================================
+   图片渲染与灯箱
+   - 默认宽度为正文宽度的一半（见 render-image.html 内联 width）
+   - 样式通过 title 参数传入，不再依赖 alt
+   ============================================================ */
+
+.hf-figure {
+    margin: 2rem 0;
+    line-height: 0;
+}
+
+.hf-figure--center {
+    text-align: center;
+}
+
+.hf-figure--left {
+    text-align: left;
+}
+
+.hf-figure--right {
+    text-align: right;
+}
+
+.hf-img-frame {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: top;
+}
+
+.hf-figure--left .hf-img-frame {
+    margin-left: 0;
+    margin-right: auto;
+}
+
+.hf-figure--center .hf-img-frame {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.hf-figure--right .hf-img-frame {
+    margin-left: auto;
+    margin-right: 0;
+}
+
+.hf-img-zoom {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+    line-height: 0;
+    border-radius: inherit;
+}
+
+.hf-img-zoom:focus-visible {
+    outline: 2px solid var(--color-border-strong, #5fa7e4);
+    outline-offset: 4px;
+}
+
+.hf-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    border-radius: 0;
+    transition: filter 0.25s ease, transform 0.25s ease;
+}
+
+/* 覆盖 prose 对正文图片的默认外边距，避免灯箱按钮内出现空隙 */
+.prose .hf-img {
+    margin: 0;
+}
+
+.hf-figcaption {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: #6b7280;
+    text-align: inherit;
+}
+
+html.dark .hf-figcaption,
+html[data-theme="dark"] .hf-figcaption {
+    color: #9ca3af;
+}
+
+.hf-figcaption__title {
+    margin-left: 0.35rem;
+    opacity: 0.7;
+}
+
+/* ---------- 图片样式（通过 STYLE 参数） ---------- */
+.hf-img--round {
+    border-radius: 12px;
+}
+
+.hf-img--shadow {
+    border-radius: 12px;
+    border: 1px solid #e4e4e4;
+    box-shadow: 0 20px 40px 1px rgba(0, 0, 0, 0.3);
+}
+
+.hf-img--zoom-shadow {
+    border-radius: 2rem;
+    border: 1px solid #e4e4e4;
+    box-shadow: 0 20px 40px 1px rgba(0, 0, 0, 0.3);
+}
+
+.hf-img--line {
+    border-radius: 12px;
+    border: 0.2rem solid #e4e4e4;
+    box-shadow: 0 20px 40px 1px rgba(0, 0, 0, 0.3);
+}
+
+.hf-img--dline {
+    border: 2px dashed #e4e4e4;
+    border-width: 2px 4px;
+    border-radius: 40px;
+    box-shadow: 0 20px 40px 1px rgba(0, 0, 0, 0.3);
+}
+
+.hf-img--circle {
+    border-radius: 50%;
+    border: 3px solid #e4e4e4;
+    box-shadow: 0 10px 20px 1px rgba(0, 0, 0, 0.3);
+}
+
+.hf-img--glazing {
+    border-radius: 12px;
+    border: 0.2rem solid #e4e4e4;
+    box-shadow: 0 20px 40px 1px rgba(0, 0, 0, 0.3);
+    filter: blur(15px);
+}
+
+.hf-img--blur {
+    filter: blur(6px);
+}
+
+.hf-img--blur:hover {
+    filter: none;
+}
+
+.hf-img--gray {
+    filter: grayscale(100%);
+}
+
+.hf-img--gray:hover {
+    filter: grayscale(0);
+}
+
+.hf-img--rev {
+    border-radius: 12px;
+    border: 0.2rem solid #e4e4e4;
+    box-shadow: 0 20px 40px 1px rgba(0, 0, 0, 0.3);
+    filter: hue-rotate(90deg);
+}
+
+.hf-img--opa {
+    border-radius: 12px;
+    border: 0.2rem solid #e4e4e4;
+    box-shadow: 0 20px 40px 1px rgba(0, 0, 0, 0.3);
+    filter: opacity(50%);
+}
+
+/* ---------- 灯箱 ---------- */
+body.hf-lightbox-open {
+    overflow: hidden;
+}
+
+.hf-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 4vmin;
+    background: rgba(0, 0, 0, 0.86);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    cursor: zoom-out;
+}
+
+.hf-lightbox[hidden] {
+    display: none;
+}
+
+.hf-lightbox.hf-lightbox--visible {
+    opacity: 1;
+}
+
+.hf-lightbox__img {
+    max-width: 92vw;
+    max-height: 86vh;
+    width: auto;
+    height: auto;
+    border-radius: 6px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    cursor: default;
+}
+
+.hf-lightbox__caption {
+    max-width: 92vw;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.9rem;
+    text-align: center;
+    line-height: 1.5;
+}
+
+.hf-lightbox__close {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.hf-lightbox__close:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+@media (max-width: 640px) {
+    .hf-figure {
+        margin: 1.5rem 0;
+    }
+}

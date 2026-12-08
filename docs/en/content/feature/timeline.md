@@ -1,16 +1,25 @@
-## 11. 时间线
+## 11. Timeline
 
-<div alt="timeline">
-    <div alt="timenode">
-        <div alt="meta">2021.1 ~ 2022.2 <a href="#">开发</a></div>
-        <div alt="body">
-            dev
-        </div>
-    </div>
-    <div alt="timenode">
-        <div alt="meta">2022.4 ~ 2023.3 <a href="#">设计</a></div>
-        <div alt="body">
-            des
-        </div>
-    </div>
-</div>
+Use the `timeline` + `timenode` shortcodes instead of raw HTML. Both `meta` and the node body support Markdown, and `meta` may contain links.
+
+```markdown
+{{</* timeline */>}}
+  {{</* timenode meta="2021.9 ~ 2022.6 [Freshman](#)" */>}}
+  Did nothing.
+  {{</* /timenode */>}}
+  {{</* timenode meta="2022.9 ~ 2023.6 [Sophomore](#)" */>}}
+  Still did nothing...
+  {{</* /timenode */>}}
+{{</* /timeline */>}}
+```
+
+Rendered:
+
+{{< timeline >}}
+  {{< timenode meta="2021.9 ~ 2022.6 [Freshman](#)" >}}
+  Did nothing.
+  {{< /timenode >}}
+  {{< timenode meta="2022.9 ~ 2023.6 [Sophomore](#)" >}}
+  Still did nothing...
+  {{< /timenode >}}
+{{< /timeline >}}
